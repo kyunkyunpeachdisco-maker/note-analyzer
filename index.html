@@ -233,6 +233,13 @@
         <p class="mut" style="font-size:13px;margin:8px 0 0">※以前の「Gist同期」は廃止しました。Gistにデータが残っている場合は、GistのRawを開いてJSONをコピーし、下の「📋 JSONを直接貼り付け」から読み込んで「↑ リポジトリに保存」してください。</p>
       </details>
       <span class="mut" id="syncMsg" style="margin-top:6px;display:block"></span>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn ghost" id="recvBtn">📲 ほかの端末から送ってもらう</button>
+      </div>
+      <p class="mut" style="font-size:13px;margin:6px 0 0">この画面で PAT やキーを貼れないとき（AI が開いている画面など）は、スマホなどから送ってもらえます。</p>
+      <div id="recvBox" hidden><p class="mut" style="font-size:13px;margin:6px 0 0">次のページを、スマホなどで開いて送ってください。15分のあいだ、1回だけ使えます。</p>
+      <p style="font-size:13px;margin:4px 0 0;word-break:break-all"><a id="recvLink" target="_blank" rel="noopener noreferrer" style="color:var(--accent)"></a></p></div>
+      <span class="mut" id="recvMsg" style="margin-top:6px;display:block"></span>
     </div>
     <div class="panel">
       <strong style="font-size:14px">📋 JSONを直接貼り付け / ファイル選択</strong>
@@ -495,6 +502,8 @@
   </div>
 </div>
 
+<script src="secret-config.js"></script>
+<script src="secret-receive.js"></script>
 <script>
 "use strict";
 /* ====================== localStorageキー移行（na_* → note-analyzer-*、一度きり） ====================== */
@@ -708,7 +717,7 @@ function loadData(obj){
   renderAll();
   var asof = obj.meta && obj.meta.exportedAt ? fmtDateTime(obj.meta.exportedAt) : null;
   $('#metaInfo').textContent = obj.meta ? (obj.meta.count+'記事 / '+(HAS_VIEWS?'ビューあり':'ビューなし')+(asof?' / '+asof+'時点':'')) : '';
-  switchTab(PRECHECK_ACTIVE?'data':'overview'); // 公開前チェック表示中はデータタブに留まる
+  switchTab(PRECHECK_ACTIVE||recvStop?'data':'overview'); // 公開前チェック表示中と、ほかの端末から送ってもらうのを待っている間は、データタブに留まる
   if(PRECHECK_ACTIVE) precheckRerun(); // 読み込んだ自分の記事との比較を診断結果に反映
   autoSaveToRepo(true);
 }
@@ -4610,6 +4619,50 @@ function bindPrecheck(){
   };
 }
 bindPrecheck();
+/* ===== ほかの端末から PAT・キーを送ってもらう（送る側は secret.html。部品は secret-receive.js、正本は game-relay の client/secret/）=====
+   受け取ったら、手で入れたときと同じ所に保存して、リポジトリから読み込む。値は画面の文に出さない */
+var recvStop=null;
+function startRecv(){
+  if(recvStop) recvStop();
+  var stop=recvStop=secretReceive({
+    app:'note-analyzer',
+    fields:SECRET_APP.fields,
+    onLink:function(url){ $('#recvLink').href=url; $('#recvLink').textContent=url; $('#recvBox').hidden=false; },
+    onState:function(t,c){ if(c){ $('#recvBox').hidden=true; if(recvStop===stop) recvStop=null; } $('#recvMsg').textContent=t; },
+    onGot:function(v){
+      var got=[];
+      if(v['github-pat']){ naGhPat=v['github-pat']; localStorage.setItem('note-analyzer-github-pat', naGhPat); got.push('PAT'); }
+      // リポジトリ：この画面にデータがあって、保存先が変わるときは、欄に入れるだけにする（手で入れたときと同じ。
+      // すぐ保存先にすると、次の自動保存で、画面のデータが新しいリポジトリの中身を上書きする）
+      var held=false;
+      if(v['data-repo']){
+        $('#repoSlug').value=v['data-repo'];
+        if(!DATA || v['data-repo']===naRepoSlug){ naRepoSlug=v['data-repo']; localStorage.setItem('note-analyzer-repo-slug', naRepoSlug); }
+        else held=true;
+        got.push('リポジトリ（'+v['data-repo']+'）');
+      }
+      if(v['gemini-api-key']){ localStorage.setItem('gemini-api-key', v['gemini-api-key']); got.push('Gemini のキー'); }
+      if(v['anthropic-api-key']){ localStorage.setItem('anthropic-api-key', v['anthropic-api-key']); got.push('Claude のキー'); }
+      // 読み込みは、この画面にまだデータがないときだけ（保存していない手元のデータを、リポジトリの中身で置き換えない）
+      var auto=!!(v['github-pat'] && naRepoSlug && !DATA);
+      if(auto) $('#loadRepo').click();
+      return '受け取りました：'+got.join('・')
+        +(held?'。リポジトリは欄に入れただけで、保存先はまだ変えていません。「↑ リポジトリに保存」か「↓ リポジトリから読み込み」を押すと、そこが保存先になります'
+          :(DATA && v['github-pat'] && naRepoSlug && !auto?'。この画面のデータはそのままです。リポジトリの中身に替えるときは「↓ リポジトリから読み込み」を押します':''));
+    }
+  });
+}
+$('#recvBtn').onclick=startRecv;
+// #receive なら、ほかの端末から送ってもらうのを待つ（AI が開く画面で使う。開いたままの画面で、もう一度開いたときも）
+function recvByHash(){
+  if(location.hash!=='#receive') return;
+  history.replaceState(null,'',location.pathname+location.search);
+  startRecv();
+  switchTab('data');
+  setTimeout(function(){ $('#recvBtn').scrollIntoView({block:'center'}); },300);
+}
+recvByHash();
+window.addEventListener('hashchange', recvByHash);
 // 起動時：?precheck=1 か、localStorage note-analyzer-precheck（atが10分以内）で公開前チェックを開く
 (function(){
   var force=/[?&]precheck=1(&|$)/.test(location.search);
