@@ -212,36 +212,22 @@
     </details>
     <div class="panel">
       <strong style="font-size:14px">☁️ データ同期（GitHubリポジトリ）</strong>
-      <p class="mut" style="margin:6px 0">自分のプライベートリポジトリに保存して端末間で同期します（PCで収集→自動保存→スマホで「↓読み込み」）。Claude Codeも同じリポジトリから評価データを直接参照できます。初回は下のセットアップ（3ステップ）を済ませてください。</p>
+      <p class="mut" style="margin:6px 0">自分のプライベートリポジトリに保存して端末間で同期します（PCで収集→自動保存→スマホで「↓読み込み」）。Claude Codeも同じリポジトリから評価データを直接参照できます。保存先のリポジトリとトークンは、キー・ターミナルで登録します。</p>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <button class="btn ghost" id="patSettings">⚙️ GitHub PAT設定</button>
-        <button class="btn" id="saveRepo" title="下で指定した自分のリポジトリのdataブランチ（data/note-analyzer.json）に保存">↑ リポジトリに保存</button>
+        <button class="btn" id="saveRepo" title="キー・ターミナルで登録したリポジトリのdataブランチ（data/note-analyzer.json）に保存">↑ リポジトリに保存</button>
         <button class="btn ghost" id="loadRepo">↓ リポジトリから読み込み</button>
       </div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">
-        <input id="repoSlug" placeholder="保存先 例: yourname/note-analyzer-data（URL貼り付けも可）" style="font-size:16px;background:#0d1117;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;flex:1;min-width:200px">
+      <p class="mut" id="kgStatus" style="font-size:13px;margin:0"></p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+        <a class="btn ghost" id="kgSetup" target="_blank" rel="noopener" style="display:none;text-decoration:none">🔑 キー・ターミナルで設定する</a>
       </div>
       <details style="margin-top:8px">
-        <summary style="cursor:pointer;color:var(--mut);font-size:13px">☁️ セットアップ（リンク付き・3ステップ）</summary>
-        <ol style="margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:13px;line-height:1.9">
-          <li><a href="https://github.com/new?name=note-analyzer-data&visibility=private&description=note-analyzer%20data%20for%20Claude" target="_blank" rel="noopener" style="color:var(--accent)">データ置き場リポジトリを作る</a>（リンクを開くと名前と非公開が入力済み。そのまま「Create repository」を押すだけ。既存のリポジトリを使う場合はこの手順は不要）</li>
-          <li><a href="https://github.com/settings/personal-access-tokens/new?name=note-analyzer" target="_blank" rel="noopener" style="color:var(--accent)">PAT（fine-grained）を発行</a>：Token nameは例: <b>note-analyzer</b>（リンクから開けば入力済み）／Expirationは<b>90 days</b>か Custom で1年後／Repository access→<b>Only select repositories</b>→手順1のリポジトリ（既存のリポジトリでも可）を選択／Permissions→<b>Contents: Read and write</b> のみ→ 発行された <code>github_pat_…</code> を上の「⚙️ GitHub PAT設定」に貼る（<b>画面を閉じると二度と表示されません</b>）</li>
-          <li>上の入力欄に <code>自分のID/リポジトリ名</code> を入れて「↑ リポジトリに保存」を押す</li>
-        </ol>
-        <p class="mut" style="font-size:13px;margin:8px 0 0">使うとき：<a href="https://claude.ai/code" target="_blank" rel="noopener" style="color:var(--accent)">claude.ai/code</a> で手順1のリポジトリを選んでセッションを開始し、「dataブランチの評価データを見て」と頼むだけ。エクスポートの貼り付けは不要になります。</p>
+        <summary style="cursor:pointer;color:var(--mut);font-size:13px">☁️ Claude Code での使い方</summary>
+        <p class="mut" style="font-size:13px;margin:8px 0 0">使うとき：<a href="https://claude.ai/code" target="_blank" rel="noopener" style="color:var(--accent)">claude.ai/code</a> でデータ置き場のリポジトリを選んでセッションを開始し、「dataブランチの評価データを見て」と頼むだけ。エクスポートの貼り付けは不要になります。</p>
         <p class="mut" style="font-size:13px;margin:8px 0 0">※初回保存時、Claude Codeがデータの在り処を見つけられるよう、案内ファイル（CLAUDE.md）をリポジトリに自動作成します（既にCLAUDE.mdがある場合は何もしません）。</p>
         <p class="mut" style="font-size:13px;margin:8px 0 0">※以前の「Gist同期」は廃止しました。Gistにデータが残っている場合は、GistのRawを開いてJSONをコピーし、下の「📋 JSONを直接貼り付け」から読み込んで「↑ リポジトリに保存」してください。</p>
       </details>
-      <p class="mut" style="font-size:13px;margin:8px 0 0">PAT とリポジトリを<a id="kgLink" target="_blank" rel="noopener" style="color:var(--accent)">キー・ターミナル</a>に登録しておくと、ここに入った状態で開きます（期限もそこで見張れます）。</p>
-      <p class="mut" id="kgNote" hidden style="font-size:13px;margin:6px 0 0"></p>
       <span class="mut" id="syncMsg" style="margin-top:6px;display:block"></span>
-      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">
-        <button class="btn ghost" id="recvBtn">📲 ほかの端末から送ってもらう</button>
-      </div>
-      <p class="mut" style="font-size:13px;margin:6px 0 0">この画面で PAT やキーを貼れないとき（AI が開いている画面など）は、スマホなどから送ってもらえます。</p>
-      <div id="recvBox" hidden><p class="mut" style="font-size:13px;margin:6px 0 0">次のページを、スマホなどで開いて送ってください。15分のあいだ、1回だけ使えます。</p>
-      <p style="font-size:13px;margin:4px 0 0;word-break:break-all"><a id="recvLink" target="_blank" rel="noopener noreferrer" style="color:var(--accent)"></a></p></div>
-      <span class="mut" id="recvMsg" style="margin-top:6px;display:block"></span>
     </div>
     <div class="panel">
       <strong style="font-size:14px">📋 JSONを直接貼り付け / ファイル選択</strong>
@@ -504,11 +490,17 @@
   </div>
 </div>
 
-<script src="secret-config.js"></script>
-<script src="secret-receive.js"></script>
 <script src="keygate.js"></script>
 <script>
 "use strict";
+/* ====================== #receive（ほかの端末から送ってもらう）はキー・ターミナルの受け取りへ回す ====================== */
+function naRecvByHash(){
+  if(!/^#receive(\?|$)/.test(location.hash) || !window.keygate) return false;
+  location.replace(keygate.receiveUrl({ back:location.origin+location.pathname }));
+  return true;
+}
+var NA_LEAVING=naRecvByHash(); // ターミナルへ移るときは、起動時の読み込みをしない
+window.addEventListener('hashchange', naRecvByHash);
 /* ====================== localStorageキー移行（na_* → note-analyzer-*、一度きり） ====================== */
 (function(){
   try{
@@ -527,7 +519,18 @@ var ARTS = [];         // 派生指標を付与した記事配列
 /* リポジトリ同期 */
 var naGhPat   = localStorage.getItem('note-analyzer-github-pat')||'';
 var naRepoSlug = localStorage.getItem('note-analyzer-repo-slug')||''; // 保存先（owner/repo・各ユーザーが自分のリポジトリを指定）
-var kgRepo='', kgPat=''; // キー・ターミナルから用意したリポジトリとトークン（ボタンを押すまで保存しない）
+// 保存先のリポジトリとトークンは組で決める：キー・ターミナルにこのアプリのリポジトリとトークンがあれば両方ターミナル、
+// 無ければ両方この端末のアプリの前の保存（naRepoSlug・naGhPat）。使うたびに読むので、ターミナルで入れ直せばそのまま新しい値になる
+function naCreds(){
+  try{
+    if(window.keygate){
+      var r=keygate.findRepo('note-analyzer'), t=r && keygate.getToken(r,'owner-rw');
+      if(t) return {slug:r, pat:t, src:'terminal'};
+    }
+  }catch(e){}
+  return {slug:naRepoSlug, pat:naGhPat, src:(naRepoSlug && naGhPat)?'app':'none'};
+}
+var _naDataSlug=''; // 画面のデータを読み込んだ・保存したリポジトリ（保存先が変わったら自動保存で上書きしないため）
 var NA_REPO={branch:'data', path:'data/note-analyzer.json', reportPath:'data/report.md'}; // 保存先のブランチとパス（起動時の自動読み込みでも使うためここで定義）
 // Gist同期は廃止（v1.0.11）。旧キーを掃除する
 try{ localStorage.removeItem('note-analyzer-gist-id'); localStorage.removeItem('note-analyzer-gist-url'); }catch(e){}
@@ -721,7 +724,7 @@ function loadData(obj){
   renderAll();
   var asof = obj.meta && obj.meta.exportedAt ? fmtDateTime(obj.meta.exportedAt) : null;
   $('#metaInfo').textContent = obj.meta ? (obj.meta.count+'記事 / '+(HAS_VIEWS?'ビューあり':'ビューなし')+(asof?' / '+asof+'時点':'')) : '';
-  switchTab(PRECHECK_ACTIVE||recvStop?'data':'overview'); // 公開前チェック表示中と、ほかの端末から送ってもらうのを待っている間は、データタブに留まる
+  switchTab(PRECHECK_ACTIVE?'data':'overview'); // 公開前チェック表示中は、データタブに留まる
   if(PRECHECK_ACTIVE) precheckRerun(); // 読み込んだ自分の記事との比較を診断結果に反映
   autoSaveToRepo(true);
 }
@@ -1958,28 +1961,18 @@ buildTabs();
 switchTab('data');
 // 保存済みリポジトリ設定を復元して自動読み込み
 (function(){
-  if(naRepoSlug && $('#repoSlug')) $('#repoSlug').value=naRepoSlug;
-  if(window.keygate) $('#kgLink').href=keygate.setupUrl({ app:'note-analyzer', role:'owner-rw', back:location.origin+location.pathname });
-  // PAT がまだ無ければ、キー・ターミナルに登録してあるリポジトリとトークンを用意しておく（保存は「↑ 保存」「↓ 読み込み」を押したとき。黙って置き換えない）
-  if(window.keygate && !naGhPat){
-    var kr=naRepoSlug||keygate.findRepo('note-analyzer'), kp=kr && keygate.getToken(kr,'owner-rw');
-    if(kp){
-      kgRepo=kr; kgPat=kp;
-      if(!$('#repoSlug').value) $('#repoSlug').value=kr;
-      $('#kgNote').textContent='キー・ターミナルに登録してあるリポジトリ（'+kr+'）を欄に入れ、そのトークンも用意しました。「↑ リポジトリに保存」か「↓ リポジトリから読み込み」を押すと、このトークンを保存して使います。';
-      $('#kgNote').hidden=false;
-    }
-  }
-  if(!naRepoSlug || !naGhPat) return;
+  naKgStatus();
+  var c=naCreds();
+  if(NA_LEAVING || !c.slug || !c.pat) return;
   naSyncMsg('読み込み中…');
-  fetch(naRepoApi(naRepoSlug,'/contents/'+NA_REPO.path+'?ref='+NA_REPO.branch),
-    {headers:{'Authorization':'Bearer '+naGhPat,'Accept':'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}})
+  fetch(naRepoApi(c.slug,'/contents/'+NA_REPO.path+'?ref='+NA_REPO.branch),
+    {headers:{'Authorization':'Bearer '+c.pat,'Accept':'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}})
   .then(function(r){
     if(r.status===404) throw new Error('リポジトリにまだデータがありません（「↑ リポジトリに保存」で作成されます）');
-    if(!r.ok) throw new Error('GitHub API '+r.status+'（owner/repoの綴りとPATの権限を確認）');
+    if(!r.ok) throw new Error('GitHub API '+r.status+'（owner/repoの綴りとトークンの権限を確認）');
     return r.text();
   }).then(function(text){
-    tryLoad(text); naSyncMsg('読み込みました ✅');
+    _naDataSlug=c.slug; tryLoad(text); naSyncMsg('読み込みました ✅');
   }).catch(function(e){ naSyncMsg('⚠️ '+e.message); });
 })();
 $('#loadBtn').onclick=function(){ tryLoad($('#jsonInput').value); };
@@ -2053,7 +2046,7 @@ $('#copyBookmarklet').onclick=function(){
 };
 fetchCollectorSrc().catch(function(){}); // 事前フェッチ：クリック時にはキャッシュ済みでコピーが同期に近くなる
 $('#shareBtn').onclick=makeShareImage;
-function naGhHeaders(){ return {'Authorization':'Bearer '+naGhPat,'Accept':'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'}; }
+function naGhHeaders(){ return {'Authorization':'Bearer '+naCreds().pat,'Accept':'application/vnd.github+json','Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'}; }
 // ARTSのstruct結果をDATA.articlesに書き戻す
 function syncStructToData(){
   var map={}; ARTS.forEach(function(a){ if(a.struct) map[aid(a)]=a.struct; });
@@ -2061,23 +2054,23 @@ function syncStructToData(){
   DATA._qext=QEXT; // 外部記事も保存対象に含める
   if(typeof QREADER!=='undefined') DATA._qreader=QREADER; // コア読者比較の結果も保存
 }
-// 用意したトークンを、そのリポジトリへの保存・読み込みのときだけ PAT として保存する
-function kgAdoptPat(slug){
-  if(naGhPat || !kgPat || String(slug).toLowerCase()!==kgRepo.toLowerCase()) return;
-  naGhPat=kgPat; localStorage.setItem('note-analyzer-github-pat', naGhPat);
-  kgPat=''; $('#kgNote').hidden=true;
-}
-var _repoSaving=false, _repoPending=false, _repoPendingLoud=false, _repoPatWarned=false;
+var _repoSaving=false, _repoPending=false, _repoPendingLoud=false, _repoPatWarned=false, _repoMovedWarned=false;
 function autoSaveToRepo(silent){
-  if(!naRepoSlug||!naGhPat){
-    // 保存先設定済みなのにPATが無い＝「保存されているつもり」事故を防ぐため一度だけ知らせる
-    if(naRepoSlug && !naGhPat && !_repoPatWarned){ _repoPatWarned=true; naSyncMsg('ℹ️ PAT未設定のためリポジトリ保存はスキップ中（変更はこの端末の画面にのみ反映）'); }
+  var c=naCreds();
+  if(!c.slug||!c.pat){
+    // 保存先設定済みなのにトークンが無い＝「保存されているつもり」事故を防ぐため一度だけ知らせる
+    if(c.slug && !c.pat && !_repoPatWarned){ _repoPatWarned=true; naSyncMsg('ℹ️ トークンが無いためリポジトリ保存はスキップ中（キー・ターミナルで登録してください。変更はこの端末の画面にのみ反映）'); }
+    return;
+  }
+  // 画面のデータを読んだリポジトリと保存先が違う（キー・ターミナルで入れ替えた）ときは、黙って上書きしない
+  if(_naDataSlug && _naDataSlug.toLowerCase()!==c.slug.toLowerCase()){
+    if(!_repoMovedWarned){ _repoMovedWarned=true; naSyncMsg('ℹ️ 保存先のリポジトリが変わったので、自動保存を止めています。「↑ リポジトリに保存」か「↓ リポジトリから読み込み」を押すと、'+c.slug+' を使います'); }
     return;
   }
   // 進行中なら最新状態での追従保存を1回だけ予約（取りこぼし防止＝中断してもやったところまで残す）
   if(_repoSaving){ _repoPending=true; if(!silent) _repoPendingLoud=true; return; }
   _repoSaving=true; _repoPending=false;
-  naRepoSave(naRepoSlug, silent)
+  naRepoSave(c.slug, silent)
   .catch(function(e){ naSyncMsg('⚠️ リポジトリ保存失敗: '+(e.message||e)); })
   .then(function(){ _repoSaving=false; if(_repoPending){ var loud=_repoPendingLoud; _repoPendingLoud=false; autoSaveToRepo(!loud); } });
 }
@@ -2089,31 +2082,47 @@ function naSyncMsg(s){
   _naToastTimer=setTimeout(function(){ t.classList.remove('show'); }, s.indexOf('⚠️')>=0?6000:3000);
 }
 
-$('#patSettings').onclick=function(){
-  var pat=prompt('GitHub Personal Access Token（リポジトリ保存・読み込み用）', naGhPat);
-  if(pat==null) return;
-  naGhPat=pat.trim(); localStorage.setItem('note-analyzer-github-pat', naGhPat);
-  naSyncMsg('PAT設定済み');
-};
+// 期限の表示（値は出さない）。expires は 'YYYY-MM-DD'・'none'（期限なし）・''（不明）
+function naExpText(exp){
+  if(exp==='none') return '期限なし';
+  if(!exp) return '期限不明';
+  var e=new Date(exp+'T00:00:00'), t=new Date(); t.setHours(0,0,0,0);
+  if(isNaN(e)) return '期限 '+exp;
+  var d=Math.round((e-t)/864e5);
+  return '期限 '+exp+'・'+(d>0?'あと '+d+' 日':d===0?'今日まで':'期限切れ');
+}
+// データ同期の状況とキー・ターミナルへのボタン
+function naKgStatus(){
+  var st=$('#kgStatus'), btn=$('#kgSetup'); if(!st) return;
+  var c=naCreds(), txt;
+  if(window.keygate){ btn.href=keygate.setupUrl({ app:'note-analyzer', role:'owner-rw', back:location.origin+location.pathname }); btn.style.display=''; }
+  else btn.style.display='none';
+  if(c.src==='terminal'){
+    var info=null; try{ info=keygate.getTokenInfo(c.slug,'owner-rw'); }catch(e){}
+    txt='キー・ターミナルで登録済み：'+c.slug+'（'+naExpText(info?info.expires:'')+'）';
+  }else{
+    txt=window.keygate?'':'キー・ターミナルを読み込めませんでした。';
+    if(c.src==='app') txt+='この端末のアプリに前から保存してある値で動いています（保存先：'+c.slug+'）。'+(window.keygate?'キー・ターミナルで取り込むと、期限も見張れます。':'');
+    else{
+      var kr=null; try{ kr=window.keygate && keygate.findRepo('note-analyzer'); }catch(e){}
+      txt+=kr?'キー・ターミナルにリポジトリ（'+kr+'）はありますが、トークンが未登録です。':'未登録です。'+(window.keygate?'「🔑 キー・ターミナルで設定する」から、データ置き場のリポジトリとトークンを登録してください。':'');
+    }
+  }
+  st.textContent=txt;
+}
+// ほかのタブ（キー・ターミナル）で入れ直したら、状況を出し直す
+window.addEventListener('storage', function(){ naKgStatus(); });
+window.addEventListener('focus', function(){ naKgStatus(); });
 
 /* ===== リポジトリ同期（端末間同期＋Claude Code連携） =====
    各自が指定したリポジトリ（owner/repo・非公開推奨）の data ブランチの
    data/note-analyzer.json にデータを保存する。端末間の同期（PC収集→スマホ閲覧）と、
    そのリポジトリで開いたClaude Codeセッションからの直接参照を兼ねる。
-   PATは「⚙️ GitHub PAT設定」（指定リポジトリの Contents 読み書き権限が必要。fine-grained推奨） */
+   リポジトリとトークンはキー・ターミナルの値を優先する（naCreds。指定リポジトリの Contents 読み書き権限が必要） */
 function b64EncodeUnicode(str){
   var bytes=new TextEncoder().encode(str); var bin=''; var CH=0x8000;
   for(var i=0;i<bytes.length;i+=CH){ bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+CH)); }
   return btoa(bin);
-}
-function naRepoTarget(){
-  // URL貼り付け（https://github.com/owner/repo, .git付き, /tree/…付き）でも owner/repo に正規化する
-  var slug=((($('#repoSlug')||{}).value)||naRepoSlug||'').trim()
-    .replace(/^https?:\/\/(www\.)?github\.com\//,'')
-    .replace(/^github\.com\//,'')
-    .replace(/\.git$/,'');
-  var m=slug.match(/^([\w.-]+\/[\w.-]+)/);
-  return m? m[1] : null;
 }
 function naRepoApi(slug,p){ return 'https://api.github.com/repos/'+slug+p; }
 function ensureDataBranch(slug){
@@ -2162,7 +2171,7 @@ function naRepoSave(slug, silent){
     return r;
   }).then(function(r){
     if(!r.ok) return r.text().then(function(t){throw new Error('GitHub API '+r.status+': '+t.slice(0,100));});
-    _lastSavedKey=slug+'\n'+payload;
+    _lastSavedKey=slug+'\n'+payload; _naDataSlug=slug; _repoMovedWarned=false;
     if(!silent) naSyncMsg('☁️ 保存');
     // 画面の全タブ相当のMarkdownレポートも併せて保存。失敗しても保存全体は成功扱い（データ本体は保存済み）
     return naRepoSaveReport(slug)
@@ -2190,11 +2199,8 @@ function naRepoSaveReport(slug){
   });
 }
 $('#saveRepo').onclick=function(){
-  var slug=naRepoTarget();
-  if(!slug){ alert('保存先リポジトリを「owner/repo」形式で入力してください（例: yourname/note-analyzer-data）。\n非公開リポジトリ推奨。Claude Codeでそのリポジトリを開くと評価データを直接参照できます'); var f=$('#repoSlug'); if(f)f.focus(); return; }
-  naRepoSlug=slug; localStorage.setItem('note-analyzer-repo-slug', slug); // 形式が正しければ即保存（PAT未設定でも設定は残す）
-  kgAdoptPat(slug);
-  if(!naGhPat){ alert('先に「⚙️ GitHub PAT設定」でPATを入力してください。\nリポジトリ保存には '+slug+' の Contents 読み書き権限が必要です（fine-grained PAT推奨）'); return; }
+  var c=naCreds(), slug=c.slug;
+  if(!slug || !c.pat){ naKgStatus(); naSyncMsg('⚠️ 保存先のリポジトリとトークンがありません。「🔑 キー・ターミナルで設定する」から登録してください'); return; }
   if(!DATA){ alert('先にデータを読み込んでください'); return; }
   var btn=$('#saveRepo'); btn.disabled=true;
   naSyncMsg('☁️ '+slug+' へ保存中…');
@@ -2206,20 +2212,18 @@ $('#saveRepo').onclick=function(){
   }).catch(function(e){ naSyncMsg('⚠️ リポジトリ保存失敗: '+(e.message||e)); btn.disabled=false; });
 };
 $('#loadRepo').onclick=function(){
-  var slug=naRepoTarget();
-  if(!slug){ alert('読み込み元リポジトリを「owner/repo」形式で入力してください（例: yourname/note-analyzer-data）'); var f=$('#repoSlug'); if(f)f.focus(); return; }
-  kgAdoptPat(slug);
-  if(!naGhPat){ alert('先に「⚙️ GitHub PAT設定」でPATを入力してください。\n読み込みには '+slug+' の Contents 読み取り権限が必要です'); return; }
+  var c=naCreds(), slug=c.slug;
+  if(!slug || !c.pat){ naKgStatus(); naSyncMsg('⚠️ 読み込み元のリポジトリとトークンがありません。「🔑 キー・ターミナルで設定する」から登録してください'); return; }
   var btn=$('#loadRepo'); btn.disabled=true;
   naSyncMsg('📥 '+slug+' から読み込み中…');
   fetch(naRepoApi(slug,'/contents/'+NA_REPO.path+'?ref='+NA_REPO.branch),
-    {headers:{'Authorization':'Bearer '+naGhPat,'Accept':'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}})
+    {headers:{'Authorization':'Bearer '+c.pat,'Accept':'application/vnd.github.raw','X-GitHub-Api-Version':'2022-11-28'}})
   .then(function(r){
-    if(r.status===404) throw new Error('データが見つかりません（先に「↑ リポジトリに保存」するか、owner/repoの綴りとPATの権限を確認）');
+    if(r.status===404) throw new Error('データが見つかりません（先に「↑ リポジトリに保存」するか、owner/repoの綴りとトークンの権限を確認）');
     if(!r.ok) throw new Error('GitHub API '+r.status);
     return r.text();
   }).then(function(text){
-    naRepoSlug=slug; localStorage.setItem('note-analyzer-repo-slug', slug);
+    _naDataSlug=slug; _repoMovedWarned=false;
     tryLoad(text);
     naSyncMsg('読み込みました ✅'); btn.disabled=false;
   }).catch(function(e){ naSyncMsg('⚠️ '+(e.message||e)); btn.disabled=false; });
@@ -2796,12 +2800,14 @@ function showCopyModal(title, note, text){
 var SELECTED={};          // 選択中の記事 aid -> true
 var QEXT=[];              // 外部記事 [{label,url,reach,struct}]
 function aid(a){ return a.key||a.id||a.url||a.title; }
-function qKeyGet(){ return localStorage.getItem('anthropic-api-key')||''; }
-function gemKeyGet(){ return localStorage.getItem('gemini-api-key')||''; }
+// API キーはキー・ターミナルの値を優先し、無いときだけこの端末のアプリの前の保存を使う
+function naKgKey(service){ try{ return (window.keygate && keygate.getApiKey(service))||''; }catch(e){ return ''; } }
+function qKeyGet(){ return naKgKey('anthropic')||localStorage.getItem('anthropic-api-key')||''; }
+function gemKeyGet(){ return naKgKey('gemini')||localStorage.getItem('gemini-api-key')||''; }
 function isGeminiModel(m){ return !!(m&&m.startsWith('gemini')); }
 var API_KEY_INFO={
-  claude:{label:'Claude APIキー',placeholder:'sk-ant-...',lsKey:'anthropic-api-key',service:'anthropic',url:'https://console.anthropic.com/settings/keys',note:'従量課金（無料枠なし）'},
-  gemini:{label:'Gemini APIキー',placeholder:'AIza...',lsKey:'gemini-api-key',service:'gemini',url:'https://aistudio.google.com/apikey',note:'無料枠あり（カード登録不要・1日1,500回）'}
+  claude:{label:'Claude APIキー',lsKey:'anthropic-api-key',service:'anthropic',note:'従量課金（無料枠なし）'},
+  gemini:{label:'Gemini APIキー',lsKey:'gemini-api-key',service:'gemini',note:'無料枠あり（カード登録不要・1日1,500回）'}
 };
 function showKeyModal(info){
   var existing=document.querySelector('.na-key-overlay'); if(existing)existing.remove();
@@ -2809,34 +2815,25 @@ function showKeyModal(info){
   ov.className='na-key-overlay';
   ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
   ov.innerHTML='<div style="background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:420px;width:100%">'+
-    '<h3 style="margin:0 0 8px;font-size:16px">🔑 '+info.label+'を設定</h3>'+
-    '<p style="color:var(--mut);font-size:13px;margin:0 0 4px">取得先: <a href="'+info.url+'" target="_blank" rel="noopener" style="color:var(--accent)">'+info.url+'</a></p>'+
-    '<p style="color:var(--mut);font-size:13px;margin:0 0 12px">'+info.note+'</p>'+
-    '<input id="naKeyInput" type="password" placeholder="'+info.placeholder+'" style="width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);box-sizing:border-box">'+
-    '<p id="naKeyKgNote" hidden style="color:var(--mut);font-size:13px;margin:8px 0 0"></p>'+
-    '<p style="color:var(--mut);font-size:13px;margin:8px 0 0">キーを<a id="naKeyKgLink" target="_blank" rel="noopener" style="color:var(--accent)">キー・ターミナル</a>に登録しておくと、ここに入った状態で開きます。</p>'+
-    '<div style="display:flex;gap:8px;margin-top:12px">'+
-    '<button id="naKeySave" class="btn" style="flex:1">保存</button>'+
-    '<button id="naKeyClose" class="btn ghost">キャンセル</button>'+
+    '<h3 style="margin:0 0 8px;font-size:16px">🔑 '+info.label+'</h3>'+
+    '<p style="color:var(--mut);font-size:13px;margin:0 0 8px">'+info.note+'</p>'+
+    '<p id="naKeyStatus" style="font-size:14px;margin:0 0 12px"></p>'+
+    '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'+
+    '<a id="naKeyKgLink" class="btn" target="_blank" rel="noopener" style="display:none;flex:1;text-align:center;text-decoration:none">🔑 キー・ターミナルで設定する</a>'+
+    '<button id="naKeyClose" class="btn ghost">閉じる</button>'+
     '</div></div>';
   document.body.appendChild(ov);
-  var inp=ov.querySelector('#naKeyInput');
-  inp.value=localStorage.getItem(info.lsKey)||'';
-  // 欄が空なら、キー・ターミナルに登録してあるキーを入れておく（保存は［保存］で。黙って置き換えない）
-  if(window.keygate){
-    ov.querySelector('#naKeyKgLink').href=keygate.setupUrl({ service:info.service, back:location.origin+location.pathname });
-    var kk=!inp.value && keygate.getApiKey(info.service);
-    if(kk){
-      inp.value=kk;
-      var kn=ov.querySelector('#naKeyKgNote');
-      kn.textContent='キー・ターミナルに登録してある '+info.label.replace(' APIキー','')+' のキーを入れました。［保存］で使えるようになります。';
-      kn.hidden=false;
-    }
+  // 状況だけを出す（値は出さない）。キー・ターミナルの値を優先し、無いときだけこの端末のアプリの前の保存
+  var st, kinfo=null;
+  try{ kinfo=window.keygate && keygate.getKeyInfo(info.service); }catch(e){}
+  var old=''; try{ old=localStorage.getItem(info.lsKey)||''; }catch(e){}
+  if(kinfo) st='キー・ターミナルで登録済み（'+naExpText(kinfo.expires)+'）';
+  else{
+    st=window.keygate?'':'キー・ターミナルを読み込めませんでした。';
+    st+=old?'この端末のアプリに前から保存してある値で動いています。'+(window.keygate?'キー・ターミナルで取り込むと、期限も見張れます。':''):'未登録です。';
   }
-  inp.focus();
-  ov.querySelector('#naKeySave').onclick=function(){
-    localStorage.setItem(info.lsKey,inp.value.trim()); ov.remove();
-  };
+  ov.querySelector('#naKeyStatus').textContent=st;
+  if(window.keygate){ var kl=ov.querySelector('#naKeyKgLink'); kl.href=keygate.setupUrl({ service:info.service, back:location.origin+location.pathname }); kl.style.display=''; }
   ov.querySelector('#naKeyClose').onclick=function(){ ov.remove(); };
   // テキスト選択がオーバーレイ上で終わっても閉じない（mousedown＋clickの両方がオーバーレイの時のみ閉じる）
   var downOnOv=false;
@@ -4655,50 +4652,6 @@ function bindPrecheck(){
   };
 }
 bindPrecheck();
-/* ===== ほかの端末から PAT・キーを送ってもらう（送る側は secret.html。部品は secret-receive.js、正本は game-relay の client/secret/）=====
-   受け取ったら、手で入れたときと同じ所に保存して、リポジトリから読み込む。値は画面の文に出さない */
-var recvStop=null;
-function startRecv(){
-  if(recvStop) recvStop();
-  var stop=recvStop=secretReceive({
-    app:'note-analyzer',
-    fields:SECRET_APP.fields,
-    onLink:function(url){ $('#recvLink').href=url; $('#recvLink').textContent=url; $('#recvBox').hidden=false; },
-    onState:function(t,c){ if(c){ $('#recvBox').hidden=true; if(recvStop===stop) recvStop=null; } $('#recvMsg').textContent=t; },
-    onGot:function(v){
-      var got=[];
-      if(v['github-pat']){ naGhPat=v['github-pat']; localStorage.setItem('note-analyzer-github-pat', naGhPat); got.push('PAT'); }
-      // リポジトリ：この画面にデータがあって、保存先が変わるときは、欄に入れるだけにする（手で入れたときと同じ。
-      // すぐ保存先にすると、次の自動保存で、画面のデータが新しいリポジトリの中身を上書きする）
-      var held=false;
-      if(v['data-repo']){
-        $('#repoSlug').value=v['data-repo'];
-        if(!DATA || v['data-repo']===naRepoSlug){ naRepoSlug=v['data-repo']; localStorage.setItem('note-analyzer-repo-slug', naRepoSlug); }
-        else held=true;
-        got.push('リポジトリ（'+v['data-repo']+'）');
-      }
-      if(v['gemini-api-key']){ localStorage.setItem('gemini-api-key', v['gemini-api-key']); got.push('Gemini のキー'); }
-      if(v['anthropic-api-key']){ localStorage.setItem('anthropic-api-key', v['anthropic-api-key']); got.push('Claude のキー'); }
-      // 読み込みは、この画面にまだデータがないときだけ（保存していない手元のデータを、リポジトリの中身で置き換えない）
-      var auto=!!(v['github-pat'] && naRepoSlug && !DATA);
-      if(auto) $('#loadRepo').click();
-      return '受け取りました：'+got.join('・')
-        +(held?'。リポジトリは欄に入れただけで、保存先はまだ変えていません。「↑ リポジトリに保存」か「↓ リポジトリから読み込み」を押すと、そこが保存先になります'
-          :(DATA && v['github-pat'] && naRepoSlug && !auto?'。この画面のデータはそのままです。リポジトリの中身に替えるときは「↓ リポジトリから読み込み」を押します':''));
-    }
-  });
-}
-$('#recvBtn').onclick=startRecv;
-// #receive なら、ほかの端末から送ってもらうのを待つ（AI が開く画面で使う。開いたままの画面で、もう一度開いたときも）
-function recvByHash(){
-  if(location.hash!=='#receive') return;
-  history.replaceState(null,'',location.pathname+location.search);
-  startRecv();
-  switchTab('data');
-  setTimeout(function(){ $('#recvBtn').scrollIntoView({block:'center'}); },300);
-}
-recvByHash();
-window.addEventListener('hashchange', recvByHash);
 // 起動時：?precheck=1 か、localStorage note-analyzer-precheck（atが10分以内）で公開前チェックを開く
 (function(){
   var force=/[?&]precheck=1(&|$)/.test(location.search);

@@ -8,8 +8,13 @@
  *   keygate.getToken('owner/repo', 'owner-rw')  // そのリポジトリのトークン。無ければ null
  *   keygate.getApiKey('gemini')                 // サービスの API キー。無ければ null
  *   keygate.findRepo('honkowa-soup')            // そのアプリ用に登録したリポジトリ（'owner/repo'）。無ければ null
+ *   keygate.getTokenInfo('owner/repo', 'owner-rw') // 値は返さず { repo, role, expires }。無ければ null（画面に「登録済み・期限」を出す）
+ *   keygate.getKeyInfo('gemini')                // 値は返さず { service, expires }。無ければ null
  *   keygate.setupUrl({ app: 'honkowa-soup', role: 'owner-rw', back: location.href })
  *                                               // ターミナルの設定画面のアドレス。未登録のときに画面に出す
+ *   keygate.receiveUrl({ back: location.href }) // ほかの端末から送ってもらう入口（AI のブラウザで開いたときなど）
+ * アプリの決まり：トークン・キーは**ターミナルの値を優先**し、無いときだけアプリが前から保存している値を使う。
+ *   アプリには入力欄と発行の手順を置かず、状況（登録済み・期限）とターミナルへのボタンだけを出す
  * 役割（role）：'owner-rw'（自分用・読み書き）／'friend-ro'（友達に渡す・読むだけ）／'friend-rw'（友達に渡す・読み書き）
  * サービス（service）：'gemini' 'groq' 'anthropic' 'openai' 'openrouter' 'youtube' 'gtts'
  *
@@ -43,6 +48,26 @@
     const r = l.repos.find(x => x.app === app);
     return r ? r.repo : null;
   }
+  // 値は返さず、登録の様子だけ（画面に「登録済み・期限」を出すため）。無ければ null。expires は 'YYYY-MM-DD'・'none'（期限なし）・''（不明）
+  function getTokenInfo(repo, role) {
+    const l = read(LEDGER), s = read(SECRETS);
+    if (!l || !s || !Array.isArray(l.tokens)) return null;
+    const r = norm(repo), ro = role || 'owner-rw';
+    const t = l.tokens.find(x => norm(x.repo) === r && x.role === ro && s[x.id]);
+    return t ? { repo: t.repo, role: t.role, expires: t.expires || '' } : null;
+  }
+  function getKeyInfo(service) {
+    const l = read(LEDGER), s = read(SECRETS);
+    if (!l || !s || !Array.isArray(l.keys)) return null;
+    const k = l.keys.find(x => x.service === service && s[x.id]);
+    return k ? { service: k.service, expires: k.expires || '' } : null;
+  }
+  // ほかの端末から送ってもらう入口（AI のブラウザで開いたときなど）。受け取ったあと back へ戻れる
+  function receiveUrl({ back } = {}) {
+    const p = new URLSearchParams();
+    if (back) p.set('back', back);
+    return TERMINAL + '#receive' + (back ? '?' + p.toString() : '');
+  }
   function setupUrl({ app, role, service, back } = {}) {
     const p = new URLSearchParams();
     if (app) p.set('app', app);
@@ -51,5 +76,5 @@
     if (back) p.set('back', back);
     return TERMINAL + '#setup?' + p.toString();
   }
-  window.keygate = { getToken, getApiKey, findRepo, setupUrl, TERMINAL };
+  window.keygate = { getToken, getApiKey, findRepo, getTokenInfo, getKeyInfo, setupUrl, receiveUrl, TERMINAL };
 })();
